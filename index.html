@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Calculator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: white;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator {
+            width: 100%;
+            max-width: 380px;
+            padding: 20px;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #0002;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #222;
+        }
+
+        #display {
+            width: 100%;
+            height: 85px;
+            border: 1px solid #ccc;
+            background: white;
+            text-align: right;
+            padding: 15px;
+            font-size: 35px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            color: #111;
+        }
+
+        table {
+            width: 100%;
+            border-spacing: 8px;
+            table-layout: fixed;
+        }
+
+        td {
+            width: 25%;
+            padding: 0;
+        }
+
+        button {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border: none;
+            border-radius: 7px;
+            background: #333;
+            color: white;
+            font-size: 23px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        button:active {
+            transform: scale(0.94);
+        }
+
+        .operator {
+            background: #ff9500;
+            color: white;
+        }
+
+        .special {
+            background: #cfcfcf;
+            color: black;
+        }
+
+        .zero {
+            aspect-ratio: auto;
+            height: 100%;
+        }
+
+        @media (max-width: 400px) {
+            .calculator {
+                padding: 12px;
+            }
+
+            table {
+                border-spacing: 6px;
+            }
+
+            button {
+                font-size: 20px;
+            }
+
+            #display {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <h2>Calculator</h2>
+
+    <input type="text" id="display" value="0" readonly>
+
+    <table>
+        <tr>
+            <td><button class="special" onclick="clearAll()">AC</button></td>
+            <td><button class="special" onclick="toggleSign()">+/-</button></td>
+            <td><button class="special" onclick="percentage()">%</button></td>
+            <td><button class="operator" onclick="setOperator('/')">÷</button></td>
+        </tr>
+
+        <tr>
+            <td><button onclick="inputNumber('7')">7</button></td>
+            <td><button onclick="inputNumber('8')">8</button></td>
+            <td><button onclick="inputNumber('9')">9</button></td>
+            <td><button class="operator" onclick="setOperator('*')">×</button></td>
+        </tr>
+
+        <tr>
+            <td><button onclick="inputNumber('4')">4</button></td>
+            <td><button onclick="inputNumber('5')">5</button></td>
+            <td><button onclick="inputNumber('6')">6</button></td>
+            <td><button class="operator" onclick="setOperator('-')">−</button></td>
+        </tr>
+
+        <tr>
+            <td><button onclick="inputNumber('1')">1</button></td>
+            <td><button onclick="inputNumber('2')">2</button></td>
+            <td><button onclick="inputNumber('3')">3</button></td>
+            <td><button class="operator" onclick="setOperator('+')">+</button></td>
+        </tr>
+
+        <tr>
+            <td><button onclick="inputNumber('00')">00</button></td>
+            <td><button onclick="inputNumber('0')">0</button></td>
+            <td><button onclick="inputDecimal()">.</button></td>
+            <td><button class="operator" onclick="calculate()">=</button></td>
+        </tr>
+
+        <tr>
+            <td colspan="4">
+                <button class="special"
+                    style="aspect-ratio:auto;height:45px;"
+                    onclick="deleteLast()">DEL</button>
+            </td>
+        </tr>
+    </table>
+
+</div>
+
+<script>
+
+    let current = "0";
+    let firstNumber = null;
+    let operator = null;
+    let waiting = false;
+
+    const display = document.getElementById("display");
+
+    function updateDisplay() {
+        display.value = current;
+    }
+
+    function inputNumber(num) {
+
+        if (current === "Error" || waiting) {
+            current = num === "00" ? "0" : num;
+            waiting = false;
+        } else {
+            current = current === "0" ? num : current + num;
+        }
+
+        updateDisplay();
+    }
+
+    function inputDecimal() {
+        if (current === "Error" || waiting) {
+            current = "0.";
+            waiting = false;
+        } else if (!current.includes(".")) {
+            current += ".";
+        }
+
+        updateDisplay();
+    }
+
+    function clearAll() {
+        current = "0";
+        firstNumber = null;
+        operator = null;
+        waiting = false;
+        updateDisplay();
+    }
+
+    function deleteLast() {
+        if (current === "Error" || waiting) {
+            current = "0";
+            waiting = false;
+        } else {
+            current = current.slice(0, -1);
+
+            if (current === "" || current === "-") {
+                current = "0";
+            }
+        }
+
+        updateDisplay();
+    }
+
+    function toggleSign() {
+        if (current === "0" || current === "Error") return;
+
+        current = current.startsWith("-")
+            ? current.slice(1)
+            : "-" + current;
+
+        updateDisplay();
+    }
+
+    function percentage() {
+        if (current === "Error") return;
+
+        current = String(Number(current) / 100);
+        updateDisplay();
+    }
+
+    function setOperator(op) {
+        if (current === "Error") return;
+
+        if (operator !== null && !waiting) {
+            calculate();
+            if (current === "Error") return;
+        }
+
+        firstNumber = Number(current);
+        operator = op;
+        waiting = true;
+    }
+
+    function calculate() {
+
+        if (operator === null || firstNumber === null || waiting) {
+            return;
+        }
+
+        let secondNumber = Number(current);
+        let result;
+
+        switch (operator) {
+
+            case "+":
+                result = firstNumber + secondNumber;
+                break;
+
+            case "-":
+                result = firstNumber - secondNumber;
+                break;
+
+            case "*":
+                result = firstNumber * secondNumber;
+                break;
+
+            case "/":
+                result = secondNumber === 0
+                    ? NaN
+                    : firstNumber / secondNumber;
+                break;
+        }
+
+        current = Number.isFinite(result)
+            ? String(Number(result.toPrecision(12)))
+            : "Error";
+
+        firstNumber = null;
+        operator = null;
+        waiting = true;
+
+        updateDisplay();
+    }
+
+    // Keyboard support
+
+    document.addEventListener("keydown", function(event) {
+
+        const key = event.key;
+
+        if (/^[0-9]$/.test(key)) {
+            inputNumber(key);
+        }
+        else if (key === ".") {
+            inputDecimal();
+        }
+        else if (["+", "-", "*", "/"].includes(key)) {
+            setOperator(key);
+        }
+        else if (key === "Enter" || key === "=") {
+            event.preventDefault();
+            calculate();
+        }
+        else if (key === "Backspace") {
+            deleteLast();
+        }
+        else if (key === "Escape") {
+            clearAll();
+        }
+        else if (key === "%") {
+            percentage();
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
